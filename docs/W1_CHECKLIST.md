@@ -32,5 +32,13 @@
 - [x] 训练代码包: `src/cifar10_quickstart/`
 - [x] 环境配置文档: `docs/ENVIRONMENT.md`
 - [x] 实验日志模板: `docs/EXPERIMENT_LOG_TEMPLATE.md`
-- [ ] GitHub 仓库: 本地工程已完成，推送前执行 `git init` / commit / remote / push
+- [x] 本地 git 仓库: 已初始化并完成初始提交
+- [ ] GitHub 远程仓库: 创建 GitHub repo 后执行 remote / push
 
+推送到 GitHub 的命令模板：
+
+```powershell
+git remote add origin https://github.com/<your-name>/<your-repo>.git
+git branch -M main
+git push -u origin main
+```
