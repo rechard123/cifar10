@@ -13,6 +13,9 @@
 - [x] 准确率: `accuracy_from_confusion()`
 - [x] 混淆矩阵: `confusion_matrix.csv`
 - [x] TensorBoard 可视化: 安装 `tensorboard` 后自动启用
+- [x] 曲线截图: `figures/learning_curves.png`
+- [x] 结果截图: `figures/result_summary.png`
+- [x] 混淆矩阵截图: `figures/confusion_matrix.png`
 
 ## Day 6-7: Vibe Coding & 实验管理
 

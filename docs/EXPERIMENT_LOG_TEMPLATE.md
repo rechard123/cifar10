@@ -34,12 +34,10 @@ lr_factor:
 
 ## Curves / Screenshots
 
-- Train loss:
-- Val loss:
-- Train accuracy:
-- Val accuracy:
-- LR:
-- Confusion matrix:
+- Learning curves: `figures/learning_curves.png`
+- Confusion matrix: `figures/confusion_matrix.png`
+- Result summary: `figures/result_summary.png`
+- TensorBoard screenshot:
 
 ## Result
 
@@ -55,4 +53,3 @@ test_accuracy:
 - 这次实验验证了什么：
 - 主要问题：
 - 下一步修改：
-

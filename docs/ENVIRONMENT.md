@@ -62,3 +62,10 @@ C:\Users\rechard\anaconda3\envs\deepl\python.exe train.py `
 tensorboard --logdir runs/cifar10/simple-cnn/tensorboard
 ```
 
+导出曲线和结果截图：
+
+```powershell
+C:\Users\rechard\anaconda3\envs\deepl\python.exe export_figures.py `
+  D:\deeplearning\pytorch_cifar10_quickstart\runs\cifar10\simple-cnn `
+  D:\deeplearning\pytorch_cifar10_quickstart\runs\cifar10\resnet18
+```

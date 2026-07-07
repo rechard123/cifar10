@@ -67,6 +67,7 @@ runs/cifar10/simple-cnn/
   metrics.csv
   results.json
   confusion_matrix.csv
+  figures/
   tensorboard/
 ```
 
@@ -140,6 +141,23 @@ C:\Users\rechard\anaconda3\envs\deepl\python.exe train.py `
 - 评估准确率: `evaluate()` + `accuracy_from_confusion()`
 - 混淆矩阵: `confusion_matrix()` + `confusion_matrix.csv`
 - TensorBoard: `SummaryWriter`，记录 loss/accuracy/LR 和混淆矩阵文本与图片
+- 曲线和结果截图: `export_figures.py` 导出 `figures/*.png`
+
+## 导出曲线和结果截图
+
+训练结束后运行：
+
+```powershell
+C:\Users\rechard\anaconda3\envs\deepl\python.exe export_figures.py `
+  D:\deeplearning\pytorch_cifar10_quickstart\runs\cifar10\simple-cnn `
+  D:\deeplearning\pytorch_cifar10_quickstart\runs\cifar10\resnet18
+```
+
+每个实验会生成：
+
+- `figures/learning_curves.png`
+- `figures/confusion_matrix.png`
+- `figures/result_summary.png`
 
 ## W1 交付物
 
