@@ -15,7 +15,7 @@ matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 from torch import nn
 from torch.optim import Optimizer
-from torch.optim.lr_scheduler import ReduceLROnPlateau
+from torch.optim.lr_scheduler import CosineAnnealingLR, ReduceLROnPlateau
 from torch.utils.data import DataLoader
 
 from .data import build_dataloaders
@@ -130,7 +130,7 @@ def save_checkpoint(
     path: Path,
     model: nn.Module,
     optimizer: Optimizer,
-    scheduler: ReduceLROnPlateau,
+    scheduler,
     epoch: int,
     best_val_accuracy: float,
     args: argparse.Namespace,
@@ -250,6 +250,7 @@ def build_writer(log_dir: Path):
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train a CIFAR-10 classifier with PyTorch.")
     parser.add_argument("--model", default="simple-cnn", choices=["simple-cnn", "resnet18"])
+    parser.add_argument("--run-name", default=None, help="Output subdirectory name. Defaults to --model.")
     parser.add_argument("--data-dir", default="data")
     parser.add_argument("--output-dir", default="runs/cifar10")
     parser.add_argument("--epochs", type=int, default=30)
@@ -261,6 +262,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--patience", type=int, default=8)
     parser.add_argument("--lr-patience", type=int, default=3)
     parser.add_argument("--lr-factor", type=float, default=0.5)
+    parser.add_argument("--scheduler", default="plateau", choices=["plateau", "cosine"])
+    parser.add_argument("--eta-min", type=float, default=1e-6)
+    parser.add_argument("--label-smoothing", type=float, default=0.0)
+    parser.add_argument("--auto-augment", action="store_true")
+    parser.add_argument("--random-erasing", type=float, default=0.0)
     parser.add_argument("--min-delta", type=float, default=1e-4)
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
@@ -271,7 +277,8 @@ def main() -> None:
     set_seed(args.seed)
     device = get_device()
 
-    output_dir = Path(args.output_dir) / args.model
+    run_name = args.run_name or args.model
+    output_dir = Path(args.output_dir) / run_name
     checkpoint_dir = output_dir / "checkpoints"
     output_dir.mkdir(parents=True, exist_ok=True)
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
@@ -285,16 +292,21 @@ def main() -> None:
         val_size=args.val_size,
         num_workers=args.num_workers,
         seed=args.seed,
+        auto_augment=args.auto_augment,
+        random_erasing=args.random_erasing,
     )
     model = build_model(args.model, num_classes=len(loaders.classes)).to(device)
-    criterion = nn.CrossEntropyLoss()
+    criterion = nn.CrossEntropyLoss(label_smoothing=args.label_smoothing)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
-    scheduler = ReduceLROnPlateau(
-        optimizer,
-        mode="max",
-        factor=args.lr_factor,
-        patience=args.lr_patience,
-    )
+    if args.scheduler == "plateau":
+        scheduler = ReduceLROnPlateau(
+            optimizer,
+            mode="max",
+            factor=args.lr_factor,
+            patience=args.lr_patience,
+        )
+    else:
+        scheduler = CosineAnnealingLR(optimizer, T_max=args.epochs, eta_min=args.eta_min)
 
     best_val_accuracy = 0.0
     stale_epochs = 0
@@ -307,7 +319,10 @@ def main() -> None:
             model, loaders.train, criterion, optimizer, device, len(loaders.classes)
         )
         val_result = evaluate(model, loaders.val, criterion, device, len(loaders.classes))
-        scheduler.step(val_result.accuracy)
+        if args.scheduler == "plateau":
+            scheduler.step(val_result.accuracy)
+        else:
+            scheduler.step()
 
         current_lr = optimizer.param_groups[0]["lr"]
         writer.add_scalar("loss/train", train_result.loss, epoch)

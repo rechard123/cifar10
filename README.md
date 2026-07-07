@@ -88,6 +88,43 @@ C:\Users\rechard\anaconda3\envs\deepl\python.exe train.py `
 - 移除初始 maxpool
 - 最后一层改为 10 类输出
 
+## 改进版 ResNet-18
+
+原始 ResNet-18 后期出现明显过拟合：训练准确率接近 99.9%，验证准确率在 93% 左右平台化。改进版使用：
+
+- `AutoAugment(CIFAR10)`
+- `RandomErasing(p=0.25)`
+- `CrossEntropyLoss(label_smoothing=0.1)`
+- `AdamW(weight_decay=0.001)`
+- `CosineAnnealingLR`
+
+运行命令：
+
+```powershell
+C:\Users\rechard\anaconda3\envs\deepl\python.exe train.py `
+  --model resnet18 `
+  --run-name resnet18-regularized `
+  --epochs 100 `
+  --batch-size 128 `
+  --lr 0.001 `
+  --weight-decay 0.001 `
+  --scheduler cosine `
+  --eta-min 0.000001 `
+  --label-smoothing 0.1 `
+  --auto-augment `
+  --random-erasing 0.25 `
+  --patience 15 `
+  --data-dir D:\deeplearning\pytorch_cifar10_quickstart\data\cifar-10-python `
+  --output-dir runs/cifar10
+```
+
+当前结果：
+
+| Run | Best Val Acc | Test Acc | 过拟合情况 |
+|---|---:|---:|---|
+| `resnet18` | 0.9326 | 0.9249 | 明显过拟合 |
+| `resnet18-regularized` | 0.9526 | 0.9465 | 明显缓解 |
+
 ## TensorBoard
 
 ```powershell

@@ -40,15 +40,33 @@ def resolve_cifar10_root(data_dir: str | Path) -> Path:
     return data_dir
 
 
-def build_transforms() -> tuple[transforms.Compose, transforms.Compose]:
-    train_transform = transforms.Compose(
+def build_transforms(
+    auto_augment: bool = False,
+    random_erasing: float = 0.0,
+) -> tuple[transforms.Compose, transforms.Compose]:
+    train_steps = [
+        transforms.RandomCrop(32, padding=4),
+        transforms.RandomHorizontalFlip(),
+    ]
+    if auto_augment:
+        train_steps.append(transforms.AutoAugment(transforms.AutoAugmentPolicy.CIFAR10))
+    train_steps.extend(
         [
-            transforms.RandomCrop(32, padding=4),
-            transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
             transforms.Normalize((0.4914, 0.4822, 0.4465), (0.2470, 0.2435, 0.2616)),
         ]
     )
+    if random_erasing > 0:
+        train_steps.append(
+            transforms.RandomErasing(
+                p=random_erasing,
+                scale=(0.02, 0.20),
+                ratio=(0.3, 3.3),
+                value="random",
+            )
+        )
+
+    train_transform = transforms.Compose(train_steps)
     eval_transform = transforms.Compose(
         [
             transforms.ToTensor(),
@@ -64,9 +82,14 @@ def build_dataloaders(
     val_size: int = 5_000,
     num_workers: int = 2,
     seed: int = 42,
+    auto_augment: bool = False,
+    random_erasing: float = 0.0,
 ) -> DataLoaders:
     data_dir = resolve_cifar10_root(data_dir)
-    train_transform, eval_transform = build_transforms()
+    train_transform, eval_transform = build_transforms(
+        auto_augment=auto_augment,
+        random_erasing=random_erasing,
+    )
 
     full_train = datasets.CIFAR10(
         root=data_dir,

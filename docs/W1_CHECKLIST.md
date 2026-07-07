@@ -6,6 +6,7 @@
 - [x] Model 定义: `src/cifar10_quickstart/models.py`
 - [x] 简单 CNN: `SimpleCNN`
 - [x] ResNet-18: `build_resnet18()`
+- [x] 改进版 ResNet-18: `resnet18-regularized`
 - [x] Training loop: `train_one_epoch()` / `evaluate()` / `main()`
 - [x] Checkpoint: `checkpoints/best.pt` / `checkpoints/latest.pt`
 - [x] Early stopping: `--patience`
