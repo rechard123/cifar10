@@ -44,6 +44,9 @@ def build_transforms(
     auto_augment: bool = False,
     random_erasing: float = 0.0,
 ) -> tuple[transforms.Compose, transforms.Compose]:
+    if not 0 <= random_erasing <= 1:
+        raise ValueError("--random-erasing must be between 0 and 1.")
+
     train_steps = [
         transforms.RandomCrop(32, padding=4),
         transforms.RandomHorizontalFlip(),
@@ -111,6 +114,9 @@ def build_dataloaders(
     )
 
     train_size = len(full_train) - val_size
+    if train_size <= 0:
+        raise ValueError(f"--val-size must be smaller than the train set size ({len(full_train)}).")
+
     generator = torch.Generator().manual_seed(seed)
     train_split, val_split = random_split(full_train, [train_size, val_size], generator=generator)
     train_subset = Subset(full_train, train_split.indices)

@@ -171,10 +171,17 @@ def append_metrics_csv(path: Path, row: dict[str, float | int]) -> None:
         writer.writerow(row)
 
 
-def save_results(path: Path, results: dict[str, float | str | int]) -> None:
+def save_results(path: Path, results: dict[str, float | str | int | bool]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
+
+
+def prepare_run_outputs(output_dir: Path) -> None:
+    for name in ("metrics.csv", "results.json", "confusion_matrix.csv"):
+        path = output_dir / name
+        if path.exists():
+            path.unlink()
 
 
 def write_confusion_csv(path: Path, matrix: torch.Tensor, classes: tuple[str, ...]) -> None:
@@ -282,6 +289,7 @@ def main() -> None:
     checkpoint_dir = output_dir / "checkpoints"
     output_dir.mkdir(parents=True, exist_ok=True)
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    prepare_run_outputs(output_dir)
     tensorboard_dir = output_dir / "tensorboard"
     writer, tensorboard_enabled = build_writer(tensorboard_dir)
     save_config(output_dir / "config.json", args, device)
@@ -308,7 +316,7 @@ def main() -> None:
     else:
         scheduler = CosineAnnealingLR(optimizer, T_max=args.epochs, eta_min=args.eta_min)
 
-    best_val_accuracy = 0.0
+    best_val_accuracy = -float("inf")
     stale_epochs = 0
     best_checkpoint = checkpoint_dir / "best.pt"
     latest_checkpoint = checkpoint_dir / "latest.pt"
