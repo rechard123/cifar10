@@ -100,6 +100,26 @@ D:\deeplearning\pytorch_cifar10\data\cifar-10-python
 
 ## 训练 SimpleCNN
 
+可以使用统一入口：
+
+```powershell
+C:\Users\rechard\anaconda3\envs\deepl\python.exe main.py train `
+  --model simple-cnn `
+  --run-name simple-cnn `
+  --epochs 30 `
+  --batch-size 128 `
+  --val-size 5000 `
+  --num-workers 0 `
+  --lr 0.001 `
+  --weight-decay 0.0005 `
+  --scheduler plateau `
+  --patience 8 `
+  --data-dir D:\deeplearning\pytorch_cifar10\data\cifar-10-python `
+  --output-dir D:\deeplearning\pytorch_cifar10\runs\cifar10
+```
+
+也可以直接使用训练入口：
+
 ```powershell
 C:\Users\rechard\anaconda3\envs\deepl\python.exe train.py `
   --model simple-cnn `
@@ -230,6 +250,15 @@ runs/cifar10/<run-name>/
 训练结束后运行：
 
 ```powershell
+C:\Users\rechard\anaconda3\envs\deepl\python.exe main.py export `
+  D:\deeplearning\pytorch_cifar10\runs\cifar10\simple-cnn `
+  D:\deeplearning\pytorch_cifar10\runs\cifar10\resnet18 `
+  D:\deeplearning\pytorch_cifar10\runs\cifar10\resnet18-regularized
+```
+
+或者直接使用导出入口：
+
+```powershell
 C:\Users\rechard\anaconda3\envs\deepl\python.exe export_figures.py `
   D:\deeplearning\pytorch_cifar10\runs\cifar10\simple-cnn `
   D:\deeplearning\pytorch_cifar10\runs\cifar10\resnet18 `
@@ -350,4 +379,3 @@ git ls-remote origin
 - 混淆矩阵: `confusion_matrix.csv` 和 `figures/confusion_matrix.png`
 - TensorBoard: `SummaryWriter`
 - 曲线和结果截图: `export_figures.py`
-
