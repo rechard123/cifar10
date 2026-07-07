@@ -1,51 +1,64 @@
-# PyTorch CIFAR-10 Quickstart
+# PyTorch CIFAR-10
 
-一个完整的 CIFAR-10 图像分类训练工程，覆盖 Dataset / DataLoader、模型定义、训练循环、checkpoint、early stopping、LR 衰减、评估、混淆矩阵、TensorBoard 和实验截图导出。
+一个完整的 CIFAR-10 图像分类训练工程，包含数据加载、模型定义、训练循环、checkpoint、early stopping、学习率调度、评估、混淆矩阵、TensorBoard 和实验截图导出。
 
-## 当前最好结果
+当前仓库目录：
 
-| Run | Model | Best Epoch | Best Val Acc | Test Acc | 说明 |
+```text
+D:\deeplearning\pytorch_cifar10
+```
+
+## 结果概览
+
+| Run | Model | Best Epoch | Best Val Acc | Test Acc | 结论 |
 |---|---|---:|---:|---:|---|
 | `simple-cnn` | SimpleCNN | 28 | 0.8392 | 0.8363 | 简单 CNN baseline |
 | `resnet18` | ResNet-18 | 46 | 0.9326 | 0.9249 | 原始 ResNet，后期明显过拟合 |
 | `resnet18-regularized` | ResNet-18 | 95 | 0.9526 | 0.9465 | 当前推荐模型，过拟合明显缓解 |
 
-当前推荐使用：
+推荐模型：
 
 ```text
 runs/cifar10/resnet18-regularized/checkpoints/best.pt
 ```
 
-## 项目结构
+## 目录结构
 
 ```text
-pytorch_cifar10_quickstart/
-  train.py                         # 根目录训练入口
-  export_figures.py                # 根目录截图导出入口
+pytorch_cifar10/
+  train.py                     # 训练入口，直接 python train.py
+  export_figures.py            # 图片导出入口，直接 python export_figures.py
   requirements.txt
   pyproject.toml
-  src/cifar10_quickstart/
-    data.py                        # CIFAR-10 Dataset / DataLoader / transforms
-    models.py                      # SimpleCNN / ResNet-18
-    metrics.py                     # accuracy / confusion matrix
-    train.py                       # 训练、验证、checkpoint、TensorBoard
-    export_figures.py              # 曲线、混淆矩阵、结果摘要导出
-  docs/
-    ENVIRONMENT.md
-    EXPERIMENT_LOG_TEMPLATE.md
-    GITHUB_SETUP.md
-    RESNET_IMPROVEMENT.md
-    W1_CHECKLIST.md
+  README.md
+  src/
+    cifar10/
+      __init__.py
+      data.py                  # CIFAR-10 Dataset / DataLoader / transforms
+      models.py                # SimpleCNN / ResNet-18
+      metrics.py               # accuracy / confusion matrix
+      train.py                 # 训练、验证、checkpoint、TensorBoard
+      export_figures.py        # 曲线、混淆矩阵、结果摘要导出
+  data/                        # 本地 CIFAR-10 数据，已被 .gitignore 忽略
+  runs/                        # 训练输出，已被 .gitignore 忽略
 ```
 
-`data/` 和 `runs/` 已写入 `.gitignore`，不会提交到 GitHub。
+`.gitignore` 已忽略：
+
+```text
+data/
+runs/
+__pycache__/
+```
+
+所以 GitHub 上默认只保存代码和文档，不上传数据集、checkpoint、TensorBoard 日志和训练截图。
 
 ## 环境
 
-推荐直接在 VS Code 终端运行：
+推荐在 VS Code 终端运行：
 
 ```powershell
-cd D:\deeplearning\pytorch_cifar10_quickstart
+cd D:\deeplearning\pytorch_cifar10
 conda activate deepl
 ```
 
@@ -55,7 +68,7 @@ conda activate deepl
 C:\Users\rechard\anaconda3\envs\deepl\python.exe train.py --help
 ```
 
-验证 PyTorch 和 CUDA：
+检查 PyTorch 和 CUDA：
 
 ```powershell
 C:\Users\rechard\anaconda3\envs\deepl\python.exe -c "import torch, torchvision; print(torch.__version__, torchvision.__version__, torch.cuda.is_available())"
@@ -70,17 +83,19 @@ torchvision 0.27.1+cu126
 CUDA        True
 ```
 
+## 数据集
+
 本地 CIFAR-10 数据路径：
 
 ```text
-D:\deeplearning\pytorch_cifar10_quickstart\data\cifar-10-python\cifar-10-batches-py
+D:\deeplearning\pytorch_cifar10\data\cifar-10-python\cifar-10-batches-py
 ```
 
-代码会自动识别这两种 `--data-dir`：
+训练命令里的 `--data-dir` 可以传下面任意一个，代码会自动识别：
 
 ```text
-D:\deeplearning\pytorch_cifar10_quickstart\data
-D:\deeplearning\pytorch_cifar10_quickstart\data\cifar-10-python
+D:\deeplearning\pytorch_cifar10\data
+D:\deeplearning\pytorch_cifar10\data\cifar-10-python
 ```
 
 ## 训练 SimpleCNN
@@ -97,8 +112,8 @@ C:\Users\rechard\anaconda3\envs\deepl\python.exe train.py `
   --weight-decay 0.0005 `
   --scheduler plateau `
   --patience 8 `
-  --data-dir D:\deeplearning\pytorch_cifar10_quickstart\data\cifar-10-python `
-  --output-dir D:\deeplearning\pytorch_cifar10_quickstart\runs\cifar10
+  --data-dir D:\deeplearning\pytorch_cifar10\data\cifar-10-python `
+  --output-dir D:\deeplearning\pytorch_cifar10\runs\cifar10
 ```
 
 ## 训练原始 ResNet-18
@@ -115,11 +130,11 @@ C:\Users\rechard\anaconda3\envs\deepl\python.exe train.py `
   --weight-decay 0.0005 `
   --scheduler plateau `
   --patience 8 `
-  --data-dir D:\deeplearning\pytorch_cifar10_quickstart\data\cifar-10-python `
-  --output-dir D:\deeplearning\pytorch_cifar10_quickstart\runs\cifar10
+  --data-dir D:\deeplearning\pytorch_cifar10\data\cifar-10-python `
+  --output-dir D:\deeplearning\pytorch_cifar10\runs\cifar10
 ```
 
-ResNet-18 已针对 CIFAR-10 修改：
+ResNet-18 针对 CIFAR-10 做了三处调整：
 
 - 第一层卷积从 `7x7 stride=2` 改为 `3x3 stride=1`
 - 移除初始 maxpool
@@ -160,11 +175,11 @@ C:\Users\rechard\anaconda3\envs\deepl\python.exe train.py `
   --auto-augment `
   --random-erasing 0.25 `
   --patience 15 `
-  --data-dir D:\deeplearning\pytorch_cifar10_quickstart\data\cifar-10-python `
-  --output-dir D:\deeplearning\pytorch_cifar10_quickstart\runs\cifar10
+  --data-dir D:\deeplearning\pytorch_cifar10\data\cifar-10-python `
+  --output-dir D:\deeplearning\pytorch_cifar10\runs\cifar10
 ```
 
-改进版结果：
+改进结果：
 
 ```text
 best_epoch:        95
@@ -172,9 +187,16 @@ best_val_accuracy: 0.9526
 test_accuracy:     0.9465
 ```
 
+相比原始 ResNet-18：
+
+```text
+best_val_accuracy: +0.0200
+test_accuracy:     +0.0216
+```
+
 ## 输出文件
 
-每次实验会写入：
+每次实验输出到：
 
 ```text
 runs/cifar10/<run-name>/
@@ -201,7 +223,7 @@ runs/cifar10/<run-name>/
 - `confusion_matrix.csv`: 测试集混淆矩阵原始计数
 - `figures/*.png`: 可直接放进实验日志或 README 的截图
 
-如果重复使用同一个 `--run-name`，脚本会覆盖当前 run 的 `metrics.csv`、`results.json` 和 `confusion_matrix.csv`，避免曲线混入旧实验。想保留历史实验时，换一个新的 `--run-name`。
+重复使用同一个 `--run-name` 时，脚本会覆盖当前 run 的 `metrics.csv`、`results.json` 和 `confusion_matrix.csv`，避免新曲线混入旧实验。想保留历史实验时，换一个新的 `--run-name`。
 
 ## 导出曲线和结果截图
 
@@ -209,12 +231,12 @@ runs/cifar10/<run-name>/
 
 ```powershell
 C:\Users\rechard\anaconda3\envs\deepl\python.exe export_figures.py `
-  D:\deeplearning\pytorch_cifar10_quickstart\runs\cifar10\simple-cnn `
-  D:\deeplearning\pytorch_cifar10_quickstart\runs\cifar10\resnet18 `
-  D:\deeplearning\pytorch_cifar10_quickstart\runs\cifar10\resnet18-regularized
+  D:\deeplearning\pytorch_cifar10\runs\cifar10\simple-cnn `
+  D:\deeplearning\pytorch_cifar10\runs\cifar10\resnet18 `
+  D:\deeplearning\pytorch_cifar10\runs\cifar10\resnet18-regularized
 ```
 
-会生成：
+每个 run 会生成：
 
 ```text
 figures/learning_curves.png
@@ -227,7 +249,7 @@ figures/result_summary.png
 查看所有实验：
 
 ```powershell
-tensorboard --logdir D:\deeplearning\pytorch_cifar10_quickstart\runs\cifar10
+tensorboard --logdir D:\deeplearning\pytorch_cifar10\runs\cifar10
 ```
 
 打开终端输出的地址，通常是：
@@ -270,23 +292,28 @@ TensorBoard 中包含：
 
 ## GitHub 推送
 
-本地仓库已经有提交。第一次推送时，在 VS Code 终端运行：
+在 VS Code 终端进入仓库目录：
 
 ```powershell
-cd D:\deeplearning\pytorch_cifar10_quickstart
+cd D:\deeplearning\pytorch_cifar10
 git status
+```
+
+如果还没有推送成功：
+
+```powershell
 git branch -M main
 git pull --rebase origin main
 git push -u origin main
 ```
 
-如果远程仓库只有 GitHub 自动生成的 README，也可以在确认远程内容不重要后使用：
+如果远程仓库只有 GitHub 自动生成的 README，且你确认远程内容不重要，可以覆盖远程：
 
 ```powershell
 git push -u origin main --force-with-lease
 ```
 
-如果 Git 访问 GitHub 失败，先检查代理：
+如果 Git 访问 GitHub 失败，检查代理：
 
 ```powershell
 git config --global -l
@@ -295,7 +322,7 @@ Test-NetConnection 127.0.0.1 -Port 10809
 Test-NetConnection 127.0.0.1 -Port 7890
 ```
 
-如果 Git 代理端口不可用，清掉代理后再试直连：
+清掉不可用代理：
 
 ```powershell
 git config --global --unset http.proxy
@@ -303,7 +330,7 @@ git config --global --unset https.proxy
 git ls-remote origin
 ```
 
-如果使用代理，把端口改成实际可用端口，例如：
+或改成实际可用端口：
 
 ```powershell
 git config --global http.proxy http://127.0.0.1:7890
@@ -313,9 +340,9 @@ git ls-remote origin
 
 ## Checklist 对应关系
 
-- Dataset / DataLoader: `src/cifar10_quickstart/data.py`
-- Model 定义: `src/cifar10_quickstart/models.py`
-- Training loop: `src/cifar10_quickstart/train.py`
+- Dataset / DataLoader: `src/cifar10/data.py`
+- Model 定义: `src/cifar10/models.py`
+- Training loop: `src/cifar10/train.py`
 - checkpoint: `checkpoints/best.pt` 和 `checkpoints/latest.pt`
 - early stopping: `--patience`
 - LR 衰减: `ReduceLROnPlateau` 或 `CosineAnnealingLR`

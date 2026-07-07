@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pytorch-cifar10-quickstart"
+name = "pytorch-cifar10"
 version = "0.1.0"
 description = "A compact PyTorch CIFAR-10 classification quickstart."
 requires-python = ">=3.10"
